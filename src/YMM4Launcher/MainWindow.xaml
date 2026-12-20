@@ -4,22 +4,83 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="YMM4 Launcher">
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid" Background="{ThemeResource YmmBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <MenuBar Grid.Row="0">
+
+        <MenuBar Grid.Row="0" Background="{ThemeResource YmmControlBrush}">
             <MenuBarItem Title="ファイル(F)">
+                <MenuFlyoutItem Text="YMM4を登録..." />
+                <MenuFlyoutItem Text="フォルダからYMM4を検出..." />
+                <MenuFlyoutItem Text="既存のYMM4をコピーして登録..." />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="環境を書き出す..." />
+                <MenuFlyoutItem Text="環境を復元..." />
+                <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ExitCommand}" Text="終了(X)" />
             </MenuBarItem>
-            <MenuBarItem Title="表示(V)" />
-            <MenuBarItem Title="ツール(T)" />
-            <MenuBarItem Title="ヘルプ(H)" />
+            <MenuBarItem Title="表示(V)">
+                <MenuFlyoutItem Text="プラグイン一覧を再読み込み" />
+            </MenuBarItem>
+            <MenuBarItem Title="ツール(T)">
+                <MenuFlyoutItem Text="更新を確認" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Text="設定..." />
+            </MenuBarItem>
+            <MenuBarItem Title="ヘルプ(H)">
+                <MenuFlyoutItem Text="YMM4 Launcherについて" />
+            </MenuBarItem>
         </MenuBar>
-        <TextBlock
-            Grid.Row="1"
-            Margin="8"
-            Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" />
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" MinWidth="160" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Background="{ThemeResource YmmPanelBrush}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Border Grid.Row="0" Style="{StaticResource YmmPaneHeaderStyle}">
+                    <TextBlock VerticalAlignment="Center" Text="YMM4" />
+                </Border>
+                <StackPanel
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8">
+                    <TextBlock HorizontalAlignment="Center" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" />
+                    <Button HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon Glyph="&#xE145;" Style="{StaticResource YmmIconStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="登録" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border
+                Grid.Column="1"
+                Width="1"
+                Background="{ThemeResource YmmSeparatorBrush}" />
+
+            <Grid Grid.Column="2">
+                <TextBlock
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource YmmTextSecondaryBrush}"
+                    Text="YMM4が選択されていません" />
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource YmmStatusBarStyle}">
+            <TextBlock VerticalAlignment="Center" Text="準備完了" />
+        </Border>
     </Grid>
 </Window>
