@@ -102,6 +102,14 @@ public sealed partial class InstalledPluginItemViewModel : ObservableObject
 
     public bool HasUpdate => Available is not null;
 
+    public bool IsPinned => Plugin.Record?.Pinned == true;
+
+    public bool IsDisabled => Plugin.IsDisabled;
+
+    public string PinCommandText => IsPinned ? "固定を解除" : "バージョンを固定";
+
+    public string DisableCommandText => IsDisabled ? "有効にする" : "無効にする";
+
     public string UpdateText => Available is { } release ? $"{PluginText.Label(release.Version)} があります" : string.Empty;
 
     public string StateText

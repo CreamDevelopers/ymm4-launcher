@@ -40,7 +40,7 @@ public sealed record AdoptRequest
     public string? PageUrl { get; init; }
 }
 
-public sealed class PluginInstaller
+public sealed partial class PluginInstaller
 {
     public const int BackupsToKeep = 3;
 
@@ -87,7 +87,7 @@ public sealed class PluginInstaller
             {
                 if (Directory.Exists(target))
                 {
-                    backup = MoveToBackup(instancePath, package.Id, existing?.Version ?? "unmanaged", target);
+                    backup = MoveToBackup(instancePath, package.Id, existing?.Version ?? "unmanaged", target, existing);
                 }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -159,7 +159,7 @@ public sealed class PluginInstaller
             {
                 if (Directory.Exists(path))
                 {
-                    backup = MoveToBackup(instancePath, record.Id, record.Version ?? "unknown", path);
+                    backup = MoveToBackup(instancePath, record.Id, record.Version ?? "unknown", path, record);
                 }
 
                 await InstalledManifestStore.SaveAsync(instancePath, manifest.Without(record.Id), CancellationToken.None).ConfigureAwait(false);
@@ -275,7 +275,7 @@ public sealed class PluginInstaller
         return $"local.{slug}";
     }
 
-    internal static string MoveToBackup(string instancePath, string id, string version, string source)
+    internal static string MoveToBackup(string instancePath, string id, string version, string source, InstalledPluginRecord? record = null)
     {
         var root = PluginFolders.GetBackupDirectory(instancePath, id);
         Directory.CreateDirectory(root);
@@ -288,6 +288,11 @@ public sealed class PluginInstaller
 
         Directory.Move(source, destination);
         Directory.SetLastWriteTime(destination, DateTime.Now);
+        if (record is not null)
+        {
+            WriteBackupRecord(destination, record);
+        }
+
         PruneBackups(root);
         return destination;
     }
@@ -313,6 +318,7 @@ public sealed class PluginInstaller
         foreach (var directory in old)
         {
             DirectoryCopier.DeleteQuietly(directory.FullName);
+            DeleteBackupRecord(directory.FullName);
         }
     }
 

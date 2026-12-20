@@ -14,7 +14,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(NoSelection))]
-    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand), nameof(InstallFromFileCommand), nameof(OpenPluginDirectoryCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand), nameof(InstallFromFileCommand), nameof(OpenPluginDirectoryCommand), nameof(UpdateAllInSelectedCommand))]
     public partial InstanceItemViewModel? SelectedInstance { get; set; }
 
     [ObservableProperty]

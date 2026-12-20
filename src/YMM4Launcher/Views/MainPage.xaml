@@ -32,6 +32,8 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ReloadIndexCommand}" Text="プラグイン一覧を再読み込み" />
             </MenuBarItem>
             <MenuBarItem Title="ツール(T)" AccessKey="T">
+                <MenuFlyoutItem Command="{x:Bind ViewModel.UpdateAllInstancesCommand}" Text="すべてのYMM4のプラグインを更新..." />
+                <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenLogFolderCommand}" Text="ログのフォルダを開く" />
             </MenuBarItem>
             <MenuBarItem Title="ヘルプ(H)" AccessKey="H">
@@ -279,6 +281,14 @@
                                 </StackPanel>
                             </Button>
                             <Border Width="1" Margin="2,2,2,2" Background="{ThemeResource YmmSeparatorBrush}" />
+                            <Button Command="{x:Bind ViewModel.UpdatePluginCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE923;" Style="{StaticResource YmmIconStyle}" />
+                                    <TextBlock VerticalAlignment="Center" Text="更新" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{x:Bind ViewModel.UpdateAllInSelectedCommand}" Content="すべて更新" />
+                            <Border Width="1" Margin="2,2,2,2" Background="{ThemeResource YmmSeparatorBrush}" />
                             <Button Command="{x:Bind ViewModel.AdoptPluginCommand}" Content="管理下に入れる" />
                             <Button Command="{x:Bind ViewModel.UninstallPluginCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
@@ -292,6 +302,27 @@
                                     <TextBlock VerticalAlignment="Center" Text="フォルダを開く" />
                                 </StackPanel>
                             </Button>
+                            <DropDownButton Content="その他">
+                                <DropDownButton.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                        <MenuFlyoutItem Command="{x:Bind ViewModel.ToggleDisabledCommand}" Text="{x:Bind ViewModel.SelectedInstalledPlugin.DisableCommandText, Mode=OneWay, FallbackValue='無効にする'}">
+                                            <MenuFlyoutItem.Icon>
+                                                <FontIcon Glyph="&#xF08C;" Style="{StaticResource YmmIconStyle}" />
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Command="{x:Bind ViewModel.TogglePinCommand}" Text="{x:Bind ViewModel.SelectedInstalledPlugin.PinCommandText, Mode=OneWay, FallbackValue='バージョンを固定'}">
+                                            <MenuFlyoutItem.Icon>
+                                                <FontIcon Glyph="&#xF10D;" Style="{StaticResource YmmIconStyle}" />
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem Command="{x:Bind ViewModel.RollbackPluginCommand}" Text="前の版に戻す...">
+                                            <MenuFlyoutItem.Icon>
+                                                <FontIcon Glyph="&#xE166;" Style="{StaticResource YmmIconStyle}" />
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </DropDownButton.Flyout>
+                            </DropDownButton>
                             <Button
                                 Command="{x:Bind ViewModel.RefreshInstalledCommand}"
                                 Style="{StaticResource YmmToolButtonStyle}"

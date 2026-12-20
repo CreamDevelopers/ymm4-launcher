@@ -39,7 +39,7 @@ public partial class MainViewModel
     public partial CatalogItemViewModel? SelectedCatalogItem { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(UninstallPluginCommand), nameof(AdoptPluginCommand), nameof(OpenInstalledPluginFolderCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UninstallPluginCommand), nameof(AdoptPluginCommand), nameof(OpenInstalledPluginFolderCommand), nameof(UpdatePluginCommand), nameof(TogglePinCommand), nameof(ToggleDisabledCommand), nameof(RollbackPluginCommand))]
     public partial InstalledPluginItemViewModel? SelectedInstalledPlugin { get; set; }
 
     [ObservableProperty]
@@ -567,9 +567,6 @@ public partial class MainViewModel
             await Dialogs.ShowMessageAsync("入れられなかったYMM4", string.Join(Environment.NewLine, failures));
         }
     }
-
-    // 起動時の更新確認（段階6）で使う
-    private Task OnIndexLoadedAsync() => Task.CompletedTask;
 
     private CancellationTokenSource BeginCancelableOperation()
     {
