@@ -1,0 +1,102 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "リリースするタグ（例: v0.1.0）"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            rid: win-x64
+            platform: x64
+          - arch: arm64
+            rid: win-arm64
+            platform: ARM64
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "タグは v1.2.3 の形にしてください: $env:TAG" }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Test
+        if: matrix.arch == 'x64'
+        run: |
+          dotnet test --project tests/YMM4Launcher.Core.Tests -c Release
+          dotnet test --project tests/IndexBuilder.Tests -c Release
+
+      - name: Publish
+        run: >
+          dotnet publish src/YMM4Launcher/YMM4Launcher.csproj
+          -c Release -r ${{ matrix.rid }} -p:Platform=${{ matrix.platform }}
+          -p:Version=${{ steps.version.outputs.value }}
+          -o publish/${{ matrix.arch }}
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Compress-Archive -Path "publish/${{ matrix.arch }}/*" -DestinationPath "artifacts/YMM4Launcher-${{ steps.version.outputs.value }}-${{ matrix.arch }}.zip"
+
+      # ランナーのイメージにInno Setupが入っていないことがあるため、なければ入れる
+      - name: Installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc /Q "/DAppVersion=${{ steps.version.outputs.value }}" "/DSourceDir=$PWD\publish\${{ matrix.arch }}" "/DArch=${{ matrix.arch }}" "/DOutputDir=$PWD\artifacts" installer\YMM4Launcher.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC が失敗しました: $LASTEXITCODE" }
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-ChildItem artifacts -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+          } | Set-Content -Encoding utf8NoBOM "artifacts/SHA256SUMS-${{ matrix.arch }}.txt"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.arch }}
+          path: artifacts/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create release
+        run: |
+          prerelease=""
+          case "$TAG" in v0.*) prerelease="--prerelease" ;; esac
+          gh release create "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --title "YMM4 Launcher ${TAG#v}" --generate-notes $prerelease
