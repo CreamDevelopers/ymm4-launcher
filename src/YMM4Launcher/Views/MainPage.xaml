@@ -16,6 +16,7 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.AddInstanceCommand}" Text="YMM4を登録..." />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ScanInstancesCommand}" Text="フォルダからYMM4を検出..." />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ImportCopyCommand}" Text="既存のYMM4をコピーして登録..." />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.DownloadYmm4Command}" Text="YMM4をダウンロードしてインストール..." />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromFileCommand}" Text="プラグインをファイルから追加..." />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromGitHubCommand}" Text="プラグインをGitHubのURLから追加..." />
@@ -111,6 +112,12 @@
                             <TextBlock VerticalAlignment="Center" Text="登録" />
                         </StackPanel>
                     </Button>
+                    <Button HorizontalAlignment="Center" Command="{x:Bind ViewModel.DownloadYmm4Command}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon Glyph="&#xF090;" Style="{StaticResource YmmIconStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="ダウンロードしてインストール" />
+                        </StackPanel>
+                    </Button>
                     <HyperlinkButton
                         HorizontalAlignment="Center"
                         Command="{x:Bind ViewModel.OpenYmm4DownloadPageCommand}"
@@ -140,6 +147,12 @@
                             Style="{StaticResource YmmToolButtonStyle}"
                             ToolTipService.ToolTip="既存のYMM4をコピーして登録">
                             <FontIcon Glyph="&#xE14D;" Style="{StaticResource YmmIconStyle}" />
+                        </Button>
+                        <Button
+                            Command="{x:Bind ViewModel.DownloadYmm4Command}"
+                            Style="{StaticResource YmmToolButtonStyle}"
+                            ToolTipService.ToolTip="YMM4をダウンロードしてインストール">
+                            <FontIcon Glyph="&#xF090;" Style="{StaticResource YmmIconStyle}" />
                         </Button>
                     </StackPanel>
                 </Border>

@@ -142,6 +142,21 @@ public partial class MainViewModel : ObservableObject
         StatusText = $"コピーして登録しました: {added.Name}";
     });
 
+    [RelayCommand]
+    private Task DownloadYmm4Async() => RunAsync(async () =>
+    {
+        var dialog = new Views.Ymm4InstallDialog(Dialogs, Services);
+        var result = await dialog.RunAsync();
+        if (result is null)
+        {
+            return;
+        }
+
+        var added = await Services.Instances.AddAsync(result.Value.Path, result.Value.Name);
+        ReloadInstances(added.Id);
+        StatusText = $"インストールして登録しました: {added.Name}";
+    });
+
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private Task LaunchAsync() => RunAsync(() =>
     {

@@ -1,4 +1,4 @@
-using System.IO.Compression;
+using YMM4Launcher.Core.FileSystem;
 
 namespace YMM4Launcher.Core.Plugins;
 
@@ -67,67 +67,10 @@ public static class PackageExtractor
         }
     }
 
-    private static async Task ExtractArchiveAsync(string packagePath, string destination, CancellationToken cancellationToken)
-    {
-        Directory.CreateDirectory(destination);
-        var root = Path.GetFullPath(destination) + Path.DirectorySeparatorChar;
-        long total = 0;
-        try
-        {
-            using var archive = ZipFile.OpenRead(packagePath);
-            foreach (var entry in archive.Entries)
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-                var target = Path.GetFullPath(Path.Combine(root, entry.FullName));
+    private static Task ExtractArchiveAsync(string packagePath, string destination, CancellationToken cancellationToken) =>
+        SafeZip.ExtractAsync(packagePath, destination, MaxExtractedBytes, null, cancellationToken);
 
-                // zip内のパスに .. や絶対パスを含めて展開先の外へ書き込む攻撃を防ぐ
-                if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new LauncherException($"展開先の外を指すファイルが含まれているため中止しました: {entry.FullName}");
-                }
-
-                if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
-                {
-                    Directory.CreateDirectory(target);
-                    continue;
-                }
-
-                total += entry.Length;
-                if (total > MaxExtractedBytes)
-                {
-                    throw new LauncherException("展開後のサイズが大きすぎるため中止しました。");
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                await using var input = entry.Open();
-                await using var output = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true);
-                await input.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
-            }
-        }
-        catch (InvalidDataException exception)
-        {
-            throw new LauncherException($"ファイルが壊れているか、zip形式ではありません: {Path.GetFileName(packagePath)}", exception);
-        }
-    }
-
-    private static void FlattenSingleFolder(string destination)
-    {
-        while (true)
-        {
-            var files = Directory.GetFiles(destination);
-            var directories = Directory.GetDirectories(destination);
-            if (files.Length != 0 || directories.Length != 1)
-            {
-                return;
-            }
-
-            var inner = directories[0];
-            var temporary = destination + ".flatten";
-            Directory.Move(inner, temporary);
-            Directory.Delete(destination);
-            Directory.Move(temporary, destination);
-        }
-    }
+    private static void FlattenSingleFolder(string destination) => SafeZip.FlattenSingleFolder(destination);
 
     private static bool IsDll(string path) => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 }
