@@ -69,6 +69,7 @@ public partial class MainViewModel : ObservableObject
             ReloadInstances(null);
         });
 
+        _ = CheckAppUpdateOnStartupAsync();
         await RunAsync(InitializePluginsAsync);
     }
 

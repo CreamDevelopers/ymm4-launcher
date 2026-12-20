@@ -42,6 +42,7 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenSettingsCommand}" Text="設定..." />
             </MenuBarItem>
             <MenuBarItem Title="ヘルプ(H)" AccessKey="H">
+                <MenuFlyoutItem Command="{x:Bind ViewModel.CheckAppUpdateCommand}" Text="YMM4 Launcherの更新を確認" />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenRepositoryCommand}" Text="GitHubのリポジトリを開く" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ShowAboutCommand}" Text="YMM4 Launcherについて" />
@@ -663,6 +664,76 @@
                 </Grid>
             </Grid>
         </Grid>
+
+        <!--  YMM4 Launcher 自身の更新の通知。右上に重ねて出す  -->
+        <Border
+            Grid.Row="1"
+            Width="340"
+            Margin="0,48,12,0"
+            Padding="12,10,8,10"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Background="{ThemeResource YmmPanelBrush}"
+            BorderBrush="{ThemeResource YmmBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="2"
+            Visibility="{x:Bind ViewModel.IsAppUpdateVisible, Mode=OneWay}">
+            <Grid ColumnSpacing="6" RowSpacing="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="SemiBold"
+                    Text="{x:Bind ViewModel.AppUpdateTitle, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+                <Button
+                    Grid.Column="1"
+                    Width="24"
+                    Height="24"
+                    Padding="0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="閉じる"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Command="{x:Bind ViewModel.DismissAppUpdateCommand}"
+                    ToolTipService.ToolTip="閉じる">
+                    <FontIcon FontSize="16" Glyph="&#xE5CD;" Style="{StaticResource YmmIconStyle}" />
+                </Button>
+                <TextBlock
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Style="{StaticResource YmmSecondaryTextStyle}"
+                    Text="{x:Bind ViewModel.AppUpdateDetail, Mode=OneWay}"
+                    TextWrapping="Wrap" />
+                <StackPanel
+                    Grid.Row="2"
+                    Grid.ColumnSpan="2"
+                    Margin="0,8,4,0"
+                    HorizontalAlignment="Right"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <Button
+                        Command="{x:Bind ViewModel.SkipAppUpdateCommand}"
+                        Content="この版は通知しない"
+                        Style="{StaticResource YmmButtonStyle}" />
+                    <Button
+                        Command="{x:Bind ViewModel.OpenAppUpdatePageCommand}"
+                        Content="変更点"
+                        Style="{StaticResource YmmButtonStyle}" />
+                    <Button
+                        Command="{x:Bind ViewModel.DownloadAppUpdateCommand}"
+                        Content="ダウンロード"
+                        Style="{StaticResource YmmAccentButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <Border Grid.Row="2" Style="{StaticResource YmmStatusBarStyle}">
             <Grid ColumnSpacing="6">

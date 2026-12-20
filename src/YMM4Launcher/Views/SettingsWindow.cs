@@ -20,6 +20,7 @@ public sealed class SettingsWindow : Window
     private readonly CheckBox checkOnStartupBox = new() { Content = "起動時に更新を確認する" };
     private readonly CheckBox autoUpdateBox = new() { Content = "更新があれば自動で入れる" };
     private readonly CheckBox prereleaseBox = new() { Content = "プレリリースも対象にする" };
+    private readonly CheckBox appUpdateBox = new() { Content = "起動時にYMM4 Launcherの新しい版を確認する" };
     private readonly TextBox indexUrlBox = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly RadioButton systemThemeButton = new() { Content = "システムに合わせる", GroupName = "SettingsTheme" };
     private readonly RadioButton lightThemeButton = new() { Content = "ライト", GroupName = "SettingsTheme" };
@@ -118,7 +119,9 @@ public sealed class SettingsWindow : Window
         update.Children.Add(autoUpdateBox);
         update.Children.Add(Note("自動で入れるときも、起動中のYMM4と、作者が示す対応バージョンに入らないものは飛ばします。"));
         update.Children.Add(prereleaseBox);
-        update.Children.Add(Note("プレリリースは試験的な版です。不具合があることがあります。"));
+        update.Children.Add(Note("プレリリースは試験的な版です。不具合があることがあります。プラグインとYMM4 Launcher自身の両方に効きます。"));
+        update.Children.Add(appUpdateBox);
+        update.Children.Add(Note("新しい版があれば、画面の右上に知らせます。"));
         checkOnStartupBox.Checked += (_, _) => autoUpdateBox.IsEnabled = true;
         checkOnStartupBox.Unchecked += (_, _) => autoUpdateBox.IsEnabled = false;
         pages.Add(("更新", update));
@@ -163,6 +166,7 @@ public sealed class SettingsWindow : Window
         autoUpdateBox.IsChecked = settings.AutoUpdate;
         autoUpdateBox.IsEnabled = settings.CheckUpdatesOnStartup;
         prereleaseBox.IsChecked = settings.IncludePrerelease;
+        appUpdateBox.IsChecked = settings.CheckAppUpdates;
         indexUrlBox.Text = settings.IndexUrl;
         systemThemeButton.IsChecked = settings.Theme == AppTheme.System;
         lightThemeButton.IsChecked = settings.Theme == AppTheme.Light;
@@ -179,6 +183,7 @@ public sealed class SettingsWindow : Window
             CheckUpdatesOnStartup = checkOnStartupBox.IsChecked == true,
             AutoUpdate = autoUpdateBox.IsChecked == true,
             IncludePrerelease = prereleaseBox.IsChecked == true,
+            CheckAppUpdates = appUpdateBox.IsChecked == true,
             IndexUrl = indexUrlBox.Text.Trim(),
             Theme = theme,
         };

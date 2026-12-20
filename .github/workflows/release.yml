@@ -40,8 +40,9 @@ jobs:
         shell: pwsh
         run: |
           $version = $env:TAG.TrimStart('v')
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "タグは v1.2.3 の形にしてください: $env:TAG" }
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "タグは v1.2.3 か v1.2.3-beta.1 の形にしてください: $env:TAG" }
           "value=$version" >> $env:GITHUB_OUTPUT
+
 
       - name: Test
         if: matrix.arch == 'x64'
@@ -96,7 +97,8 @@ jobs:
           merge-multiple: true
 
       - name: Create release
+        # アプリの更新通知はプレリリースを既定で除外するため、-beta などの付いたタグだけをプレリリースにする
         run: |
           prerelease=""
-          case "$TAG" in v0.*) prerelease="--prerelease" ;; esac
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
           gh release create "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --title "YMM4 Launcher ${TAG#v}" --generate-notes $prerelease

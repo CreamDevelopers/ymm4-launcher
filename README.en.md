@@ -38,6 +38,10 @@ Use the `arm64` files on ARM64 PCs. SHA-256 checksums are in `SHA256SUMS-*.txt`.
 - Do not share files that contain paid or non-redistributable plugins.
 - Files overwritten during a restore are first copied to `<YMM4>\.ymm4launcher-restore-backup\`.
 
+## App updates
+
+On startup the app checks this repository's GitHub releases and shows a notice in the top-right corner when a newer version is available. You can also check from the Help menu.
+
 ## Data locations
 
 - Settings and the list of installations: `%LOCALAPPDATA%\YMM4Launcher`

@@ -51,6 +51,8 @@ ARM64のPCでは `arm64` の付いたファイルを使ってください。各�
 
 「ツール」→「設定...」で、更新の確認、プレリリースを含めるか、テーマ、プラグイン一覧のURL、GitHubのアクセストークンを変えられます。
 
+起動時にGitHubのリリースを見て、YMM4 Launcherの新しい版があれば画面の右上に知らせます。「ヘルプ」→「YMM4 Launcherの更新を確認」でも確認できます。
+
 - 設定と登録したYMM4の一覧: `%LOCALAPPDATA%\YMM4Launcher`
 - ログ: `%LOCALAPPDATA%\YMM4Launcher\logs`
 - GitHubのアクセストークン: Windowsの資格情報マネージャー（設定ファイルには書きません）

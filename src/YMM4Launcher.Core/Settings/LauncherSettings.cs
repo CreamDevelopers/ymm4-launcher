@@ -27,6 +27,11 @@ public sealed record LauncherSettings
 
     public AppTheme Theme { get; init; } = AppTheme.System;
 
+    public bool CheckAppUpdates { get; init; } = true;
+
+    // 「この版は通知しない」を選んだ版。これより新しい版が出たらまた通知する
+    public string? SkippedAppVersion { get; init; }
+
     public LauncherSettings Normalize()
     {
         var url = string.IsNullOrWhiteSpace(IndexUrl) ? AppInfo.DefaultIndexUrl : IndexUrl.Trim();
