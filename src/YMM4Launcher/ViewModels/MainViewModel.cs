@@ -14,7 +14,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(NoSelection))]
-    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand), nameof(InstallFromFileCommand), nameof(OpenPluginDirectoryCommand))]
     public partial InstanceItemViewModel? SelectedInstance { get; set; }
 
     [ObservableProperty]
@@ -55,19 +55,24 @@ public partial class MainViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(HasInstances));
             OnPropertyChanged(nameof(HasNoInstances));
+            InstallCatalogItemCommand.NotifyCanExecuteChanged();
         };
 
         await RunAsync(async () =>
         {
+            await Services.Settings.LoadAsync();
             await Services.Instances.LoadAsync();
             ReloadInstances(null);
         });
+
+        await RunAsync(InitializePluginsAsync);
     }
 
     partial void OnSelectedInstanceChanged(InstanceItemViewModel? value)
     {
         EditName = value?.Name ?? string.Empty;
         EditMemo = value?.Memo ?? string.Empty;
+        OnSelectedInstanceChangedForPlugins();
     }
 
     [RelayCommand]

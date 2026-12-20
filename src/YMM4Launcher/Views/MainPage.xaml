@@ -17,12 +17,18 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ScanInstancesCommand}" Text="フォルダからYMM4を検出..." />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ImportCopyCommand}" Text="既存のYMM4をコピーして登録..." />
                 <MenuFlyoutSeparator />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromFileCommand}" Text="プラグインをファイルから追加..." />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromGitHubCommand}" Text="プラグインをGitHubのURLから追加..." />
+                <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenYmm4DownloadPageCommand}" Text="YMM4の公式ダウンロードページを開く" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ExitCommand}" Text="終了(X)" />
             </MenuBarItem>
             <MenuBarItem Title="表示(V)" AccessKey="V">
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenFolderCommand}" Text="選択中のYMM4のフォルダを開く" />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.OpenPluginDirectoryCommand}" Text="選択中のYMM4のプラグインのフォルダを開く" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.ReloadIndexCommand}" Text="プラグイン一覧を再読み込み" />
             </MenuBarItem>
             <MenuBarItem Title="ツール(T)" AccessKey="T">
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenLogFolderCommand}" Text="ログのフォルダを開く" />
@@ -201,6 +207,8 @@
                         x:Name="InfoTab"
                         IsSelected="True"
                         Text="情報" />
+                    <SelectorBarItem x:Name="PluginsTab" Text="プラグイン" />
+                    <SelectorBarItem x:Name="CatalogTab" Text="プラグインを探す" />
                 </SelectorBar>
 
                 <ScrollViewer
@@ -225,11 +233,396 @@
                         <TextBlock IsTextSelectionEnabled="True" Text="{x:Bind ViewModel.SelectedInstance.Path, Mode=OneWay, FallbackValue=''}" />
                     </StackPanel>
                 </ScrollViewer>
+                <Grid
+                    x:Name="PluginsPage"
+                    Grid.Row="2"
+                    AllowDrop="True"
+                    Background="Transparent"
+                    DragOver="OnPluginsDragOver"
+                    Drop="OnPluginsDrop"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Padding="6,3,6,3"
+                        BorderBrush="{ThemeResource YmmSeparatorBrush}"
+                        BorderThickness="0,0,0,1">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Command="{x:Bind ViewModel.InstallFromFileCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE9FC;" Style="{StaticResource YmmIconStyle}" />
+                                    <TextBlock VerticalAlignment="Center" Text="ファイルから追加" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{x:Bind ViewModel.InstallFromGitHubCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE250;" Style="{StaticResource YmmIconStyle}" />
+                                    <TextBlock VerticalAlignment="Center" Text="GitHubのURLから追加" />
+                                </StackPanel>
+                            </Button>
+                            <Border Width="1" Margin="2,2,2,2" Background="{ThemeResource YmmSeparatorBrush}" />
+                            <Button Command="{x:Bind ViewModel.AdoptPluginCommand}" Content="管理下に入れる" />
+                            <Button Command="{x:Bind ViewModel.UninstallPluginCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE92E;" Style="{StaticResource YmmIconStyle}" />
+                                    <TextBlock VerticalAlignment="Center" Text="削除" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{x:Bind ViewModel.OpenInstalledPluginFolderCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE2C8;" Style="{StaticResource YmmIconStyle}" />
+                                    <TextBlock VerticalAlignment="Center" Text="フォルダを開く" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Command="{x:Bind ViewModel.RefreshInstalledCommand}"
+                                Style="{StaticResource YmmToolButtonStyle}"
+                                ToolTipService.ToolTip="読み込み直す">
+                                <FontIcon Glyph="&#xE5D5;" Style="{StaticResource YmmIconStyle}" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid
+                            Grid.Row="0"
+                            Padding="10,2,10,2"
+                            Background="{ThemeResource YmmPanelBrush}"
+                            ColumnSpacing="8"
+                            Visibility="{x:Bind ViewModel.HasInstalledPlugins, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="140" />
+                                <ColumnDefinition Width="200" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource YmmSecondaryTextStyle}" Text="名前" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource YmmSecondaryTextStyle}" Text="バージョン" />
+                            <TextBlock Grid.Column="2" Style="{StaticResource YmmSecondaryTextStyle}" Text="更新" />
+                            <TextBlock Grid.Column="3" Style="{StaticResource YmmSecondaryTextStyle}" Text="状態" />
+                        </Grid>
+                        <ListView
+                            Grid.Row="1"
+                            ItemsSource="{x:Bind ViewModel.InstalledPlugins}"
+                            SelectedItem="{x:Bind ViewModel.SelectedInstalledPlugin, Mode=TwoWay, Converter={StaticResource ObjectPassThroughConverter}}"
+                            SelectionMode="Single"
+                            Visibility="{x:Bind ViewModel.HasInstalledPlugins, Mode=OneWay}">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:InstalledPluginItemViewModel">
+                                    <Grid ColumnSpacing="8" ToolTipService.ToolTip="{x:Bind Plugin.Path}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="120" />
+                                            <ColumnDefinition Width="140" />
+                                            <ColumnDefinition Width="200" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Name}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind VersionText}" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource YmmAccentBrush}"
+                                            Text="{x:Bind UpdateText}" />
+                                        <TextBlock
+                                            Grid.Column="3"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource YmmSecondaryTextStyle}"
+                                            Text="{x:Bind StateText}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <StackPanel
+                            Grid.Row="1"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="6"
+                            Visibility="{x:Bind ViewModel.HasNoInstalledPlugins, Mode=OneWay}">
+                            <TextBlock HorizontalAlignment="Center" Text="プラグインは入っていません" />
+                            <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Spacing="4">
+                                <Button Command="{x:Bind ViewModel.InstallFromFileCommand}" Content="ファイルから追加" />
+                                <Button Click="OnShowCatalogClick" Content="プラグインを探す" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border
+                        Grid.Row="2"
+                        Padding="10,3,10,3"
+                        BorderBrush="{ThemeResource YmmSeparatorBrush}"
+                        BorderThickness="0,1,0,0">
+                        <TextBlock Style="{StaticResource YmmSecondaryTextStyle}" Text=".ymme、.zip、.dll のファイルをここにドロップしても追加できます" />
+                    </Border>
+                </Grid>
+
+                <Grid
+                    x:Name="CatalogPage"
+                    Grid.Row="2"
+                    Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Grid
+                        Grid.Row="0"
+                        Padding="6,3,6,3"
+                        BorderBrush="{ThemeResource YmmSeparatorBrush}"
+                        BorderThickness="0,0,0,1"
+                        ColumnSpacing="4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox PlaceholderText="名前・作者・説明で検索" Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.CatalogTypes}"
+                            SelectedItem="{x:Bind ViewModel.SelectedType, Mode=TwoWay, Converter={StaticResource ObjectPassThroughConverter}}" />
+                        <CheckBox
+                            Grid.Column="2"
+                            Margin="4,0,0,0"
+                            Content="インストールできるものだけ"
+                            IsChecked="{x:Bind ViewModel.InstallableOnly, Mode=TwoWay}" />
+                        <TextBlock
+                            Grid.Column="4"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource YmmSecondaryTextStyle}"
+                            Text="{x:Bind ViewModel.IndexStatusText, Mode=OneWay}" />
+                        <Button
+                            Grid.Column="5"
+                            Command="{x:Bind ViewModel.ReloadIndexCommand}"
+                            Style="{StaticResource YmmToolButtonStyle}"
+                            ToolTipService.ToolTip="プラグイン一覧を再読み込み">
+                            <FontIcon Glyph="&#xE5D5;" Style="{StaticResource YmmIconStyle}" />
+                        </Button>
+                    </Grid>
+
+                    <Border
+                        Grid.Row="1"
+                        Padding="10,3,10,3"
+                        BorderBrush="{ThemeResource YmmSeparatorBrush}"
+                        BorderThickness="0,0,0,1"
+                        Visibility="{x:Bind ViewModel.HasIndexWarning, Mode=OneWay}">
+                        <TextBlock
+                            Foreground="{ThemeResource YmmWarningBrush}"
+                            Text="{x:Bind ViewModel.IndexWarning, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </Border>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="280" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="340" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid
+                                Padding="10,2,10,2"
+                                Background="{ThemeResource YmmPanelBrush}"
+                                ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="80" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource YmmSecondaryTextStyle}" Text="名前" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource YmmSecondaryTextStyle}" Text="作者" />
+                                <TextBlock Grid.Column="2" Style="{StaticResource YmmSecondaryTextStyle}" Text="最新版" />
+                            </Grid>
+                            <ListView
+                                Grid.Row="1"
+                                ItemsSource="{x:Bind ViewModel.CatalogItems}"
+                                SelectedItem="{x:Bind ViewModel.SelectedCatalogItem, Mode=TwoWay, Converter={StaticResource ObjectPassThroughConverter}}"
+                                SelectionMode="Single">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CatalogItemViewModel">
+                                        <Grid ColumnSpacing="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="80" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Text="{x:Bind Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource YmmAccentBrush}"
+                                                Text="{x:Bind InstalledText, Mode=OneWay}" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource YmmSecondaryTextStyle}"
+                                                Text="{x:Bind Author}" />
+                                            <TextBlock
+                                                Grid.Column="3"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource YmmSecondaryTextStyle}"
+                                                Text="{x:Bind LatestVersionText}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                            <StackPanel
+                                Grid.Row="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Spacing="6"
+                                Visibility="{x:Bind ViewModel.HasNoCatalogItems, Mode=OneWay}">
+                                <TextBlock HorizontalAlignment="Center" Text="該当するプラグインはありません" />
+                                <Button
+                                    HorizontalAlignment="Center"
+                                    Command="{x:Bind ViewModel.ReloadIndexCommand}"
+                                    Content="一覧を再読み込み" />
+                            </StackPanel>
+                            <ProgressRing
+                                Grid.Row="1"
+                                Width="24"
+                                Height="24"
+                                IsActive="{x:Bind ViewModel.IsIndexLoading, Mode=OneWay}" />
+                            <Border
+                                Grid.Row="2"
+                                Padding="10,2,10,2"
+                                BorderBrush="{ThemeResource YmmSeparatorBrush}"
+                                BorderThickness="0,1,0,0">
+                                <TextBlock Style="{StaticResource YmmSecondaryTextStyle}" Text="{x:Bind ViewModel.CatalogCountText, Mode=OneWay}" />
+                            </Border>
+                        </Grid>
+
+                        <Border
+                            Grid.Column="1"
+                            Width="1"
+                            Background="{ThemeResource YmmSeparatorBrush}" />
+
+                        <TextBlock
+                            Grid.Column="2"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource YmmTextSecondaryBrush}"
+                            Text="プラグインが選択されていません"
+                            Visibility="{x:Bind ViewModel.NoCatalogSelection, Mode=OneWay}" />
+
+                        <ScrollViewer
+                            Grid.Column="2"
+                            Padding="10,8,10,8"
+                            Visibility="{x:Bind ViewModel.HasCatalogSelection, Mode=OneWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock
+                                    FontWeight="SemiBold"
+                                    Text="{x:Bind ViewModel.SelectedCatalogItem.Name, Mode=OneWay, FallbackValue=''}"
+                                    TextWrapping="Wrap" />
+                                <HyperlinkButton
+                                    Padding="0"
+                                    Command="{x:Bind ViewModel.OpenCatalogAuthorCommand}"
+                                    Content="{x:Bind ViewModel.SelectedCatalogItem.Author, Mode=OneWay, FallbackValue=''}"
+                                    IsEnabled="{x:Bind ViewModel.SelectedCatalogItem.HasAuthorUrl, Mode=OneWay, FallbackValue=False}" />
+                                <TextBlock
+                                    Margin="0,4,0,0"
+                                    Text="{x:Bind ViewModel.SelectedCatalogItem.Description, Mode=OneWay, FallbackValue=''}"
+                                    TextWrapping="Wrap" />
+
+                                <StackPanel
+                                    Margin="0,8,0,0"
+                                    Orientation="Horizontal"
+                                    Spacing="4">
+                                    <Button
+                                        Command="{x:Bind ViewModel.InstallCatalogItemCommand}"
+                                        Style="{StaticResource YmmAccentButtonStyle}"
+                                        Visibility="{x:Bind ViewModel.SelectedCatalogItem.CanInstall, Mode=OneWay, FallbackValue=Collapsed}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xF090;" Style="{StaticResource YmmIconStyle}" />
+                                            <TextBlock VerticalAlignment="Center" Text="インストール..." />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{x:Bind ViewModel.OpenCatalogPageCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE89E;" Style="{StaticResource YmmIconStyle}" />
+                                            <TextBlock VerticalAlignment="Center" Text="配布ページを開く" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="最新版" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.LatestVersionText, Mode=OneWay, FallbackValue=''}" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="更新日" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.LatestDateText, Mode=OneWay, FallbackValue=''}" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="ファイル" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.AssetText, Mode=OneWay, FallbackValue=''}" TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="プレリリース" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.PrereleaseText, Mode=OneWay, FallbackValue=''}" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="種類" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.TypesText, Mode=OneWay, FallbackValue=''}" TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="対応するYMM4" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.CompatibilityText, Mode=OneWay, FallbackValue=''}" />
+                                <TextBlock Style="{StaticResource YmmSectionHeaderStyle}" Text="配布元" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedCatalogItem.SourceText, Mode=OneWay, FallbackValue=''}" />
+                                <HyperlinkButton
+                                    Padding="0"
+                                    Command="{x:Bind ViewModel.OpenCatalogRepositoryCommand}"
+                                    Content="リポジトリを開く"
+                                    Visibility="{x:Bind ViewModel.SelectedCatalogItem.HasRepository, Mode=OneWay, FallbackValue=Collapsed}" />
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    Style="{StaticResource YmmSecondaryTextStyle}"
+                                    Text="GitHub以外で配布されているプラグインは、配布ページから入手してください。"
+                                    TextWrapping="Wrap"
+                                    Visibility="{x:Bind ViewModel.SelectedCatalogItem.CannotInstall, Mode=OneWay, FallbackValue=Collapsed}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
             </Grid>
         </Grid>
 
         <Border Grid.Row="2" Style="{StaticResource YmmStatusBarStyle}">
-            <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" />
+            <Grid ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis" />
+                <HyperlinkButton
+                    Grid.Column="1"
+                    Padding="4,0,4,0"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind ViewModel.CancelOperationCommand}"
+                    Content="中止"
+                    Visibility="{x:Bind ViewModel.CanCancelOperation, Mode=OneWay}" />
+            </Grid>
         </Border>
     </Grid>
 </Page>

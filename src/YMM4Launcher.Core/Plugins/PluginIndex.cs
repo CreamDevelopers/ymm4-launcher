@@ -79,4 +79,8 @@ public enum PluginSource
 
     [JsonStringEnumMemberName("other")]
     Other,
+
+    // 手元のファイルから入れたもの。index.json には出てこない
+    [JsonStringEnumMemberName("local")]
+    Local,
 }

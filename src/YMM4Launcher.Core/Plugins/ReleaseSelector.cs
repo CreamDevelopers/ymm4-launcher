@@ -1,13 +1,12 @@
 using YMM4Launcher.Core.GitHub;
-using YMM4Launcher.Core.Plugins;
 
-namespace IndexBuilder;
+namespace YMM4Launcher.Core.Plugins;
 
-internal sealed record SelectedRelease(GitHubRelease Release, GitHubAsset? Asset);
+public sealed record SelectedRelease(GitHubRelease Release, GitHubAsset? Asset);
 
-internal sealed record ReleaseSelection(SelectedRelease? Latest, SelectedRelease? Prerelease);
+public sealed record ReleaseSelection(SelectedRelease? Latest, SelectedRelease? Prerelease);
 
-internal static class ReleaseSelector
+public static class ReleaseSelector
 {
     // 最新の正式版と、それより新しいプレリリースを選ぶ。
     // 入れられるファイルが付いていないリリースより、付いている少し古いリリースを優先する
