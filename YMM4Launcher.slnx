@@ -13,6 +13,9 @@
     <Project Path="src/YMM4Launcher/YMM4Launcher.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/IndexBuilder.Tests/IndexBuilder.Tests.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
     <Project Path="tests/YMM4Launcher.Core.Tests/YMM4Launcher.Core.Tests.csproj">
       <Platform Project="Any CPU" />
     </Project>

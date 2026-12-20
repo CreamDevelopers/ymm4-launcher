@@ -17,6 +17,9 @@ public static class Log
 
     public static string? LogFilePath { get; private set; }
 
+    // コンソールアプリ（IndexBuilder）が標準出力にも出すために使う
+    public static Action<LogLevel, string>? Sink { get; set; }
+
     public static void Initialize(string logDirectory)
     {
         Directory.CreateDirectory(logDirectory);
@@ -44,6 +47,7 @@ public static class Log
         }
 
         System.Diagnostics.Debug.WriteLine(line.ToString());
+        Sink?.Invoke(level, exception is null ? message : $"{message}: {exception.Message}");
         var path = LogFilePath;
         if (path is null)
         {

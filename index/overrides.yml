@@ -1,3 +1,25 @@
-# 自動取得できないプラグインの追加と補正
-# 書き方は README の「プラグインを一覧に載せる方法」を参照してください。
+# プラグイン一覧（index.json）の手動の補正
+#
+# 一覧は manjubox のプラグイン一覧と、GitHub の Topic「ymm4-plugin」が付いたリポジトリから自動で作られます。
+# 載っていないものの追加、名前や種類の修正、除外はここに書いて Pull Request を送ってください。
+#
+# 項目の特定には次のどれかを使います。
+#   id:          一覧のID（GitHub は「owner.repo」を小文字にしたもの）
+#   repository:  GitHub のリポジトリのURL。一覧になければ追加します
+#   url:         GitHub 以外の配布ページのURL。一覧になければ追加します（name が必要）
+#
+# 書ける項目:
+#   exclude: true            一覧から除く
+#   name / author / authorUrl / description / pageUrl
+#   types: [映像エフェクト]   種類（manjubox と同じ名前）
+#   assetPattern: "*.ymme"   リリースのファイルが複数あるときに選ぶファイル名（* と ? が使えます）
+#   ymm4: { min: 4.40.0.0, max: null }   動作するYMM4のバージョン
+#
+# 例:
+#   - repository: https://github.com/owner/ExamplePlugin
+#     types: [映像エフェクト]
+#     assetPattern: "ExamplePlugin-*.ymme"
+#     ymm4:
+#       min: 4.40.0.0
+
 plugins: []

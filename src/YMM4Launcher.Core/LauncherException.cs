@@ -8,7 +8,7 @@ public class LauncherException : Exception
     {
     }
 
-    public LauncherException(string message, Exception innerException)
+    public LauncherException(string message, Exception? innerException)
         : base(message, innerException)
     {
     }

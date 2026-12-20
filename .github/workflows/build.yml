@@ -25,4 +25,6 @@ jobs:
         run: dotnet build YMM4Launcher.slnx -c Release -p:Platform=x64 --no-restore
 
       - name: Test
-        run: dotnet test --project tests/YMM4Launcher.Core.Tests -c Release
+        run: |
+          dotnet test --project tests/YMM4Launcher.Core.Tests -c Release
+          dotnet test --project tests/IndexBuilder.Tests -c Release
