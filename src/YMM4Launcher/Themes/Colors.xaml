@@ -112,6 +112,8 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{StaticResource YmmControlHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{StaticResource YmmControlPressedColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{StaticResource YmmSelectionColor}" />
+        <!--  選択中の項目の左に出る縦棒は文字と重なり、YMM4にもないため出さない  -->
+        <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{StaticResource YmmSelectionHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{StaticResource YmmSelectionHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="{StaticResource YmmAccentColor}" />
@@ -1501,6 +1503,8 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{StaticResource YmmControlHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{StaticResource YmmControlPressedColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{StaticResource YmmSelectionColor}" />
+        <!--  選択中の項目の左に出る縦棒は文字と重なり、YMM4にもないため出さない  -->
+        <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{StaticResource YmmSelectionHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{StaticResource YmmSelectionHoverColor}" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="{StaticResource YmmAccentColor}" />

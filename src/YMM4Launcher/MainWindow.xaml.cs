@@ -4,35 +4,38 @@ namespace YMM4Launcher;
 
 public sealed partial class MainWindow : Window
 {
-    public MainViewModel ViewModel { get; } = new();
-
     public MainWindow()
     {
         InitializeComponent();
+        Page.HostWindow = this;
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 700));
-        RootGrid.ActualThemeChanged += (_, _) => ApplyCaptionButtonColors();
-        ApplyCaptionButtonColors();
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
+        Page.ActualThemeChanged += (_, _) => ApplyTitleBarColors();
+        ApplyTitleBarColors();
     }
+
+    public Views.MainPage MainPage => Page;
 
     public void SetTheme(ElementTheme theme)
     {
-        RootGrid.RequestedTheme = theme;
-        ApplyCaptionButtonColors();
+        Page.RequestedTheme = theme;
+        ApplyTitleBarColors();
     }
 
     // システムのタイトルバーはXAMLのテーマに追従しないため、テーマが変わるたびに色を設定し直す
-    private void ApplyCaptionButtonColors()
+    private void ApplyTitleBarColors()
     {
-        var isDark = RootGrid.ActualTheme == ElementTheme.Dark;
+        var isDark = Page.ActualTheme == ElementTheme.Dark;
         var titleBar = AppWindow.TitleBar;
         var background = isDark ? Color.FromArgb(255, 0x30, 0x30, 0x30) : Color.FromArgb(255, 0xE5, 0xE5, 0xE5);
-        titleBar.BackgroundColor = background;
-        titleBar.InactiveBackgroundColor = background;
-        titleBar.ForegroundColor = isDark ? Color.FromArgb(255, 0xF0, 0xF0, 0xF0) : Color.FromArgb(255, 0x14, 0x14, 0x14);
-        titleBar.InactiveForegroundColor = isDark ? Color.FromArgb(255, 0x9E, 0x9E, 0x9E) : Color.FromArgb(255, 0x6F, 0x6F, 0x6F);
         var foreground = isDark ? Color.FromArgb(255, 0xF0, 0xF0, 0xF0) : Color.FromArgb(255, 0x14, 0x14, 0x14);
+        var inactiveForeground = isDark ? Color.FromArgb(255, 0x9E, 0x9E, 0x9E) : Color.FromArgb(255, 0x6F, 0x6F, 0x6F);
         var hover = isDark ? Color.FromArgb(255, 0x42, 0x42, 0x42) : Color.FromArgb(255, 0xD1, 0xD1, 0xD1);
         var pressed = isDark ? Color.FromArgb(255, 0x59, 0x59, 0x59) : Color.FromArgb(255, 0xC2, 0xC2, 0xC2);
+        titleBar.BackgroundColor = background;
+        titleBar.InactiveBackgroundColor = background;
+        titleBar.ForegroundColor = foreground;
+        titleBar.InactiveForegroundColor = inactiveForeground;
         titleBar.ButtonBackgroundColor = background;
         titleBar.ButtonInactiveBackgroundColor = background;
         titleBar.ButtonForegroundColor = foreground;
@@ -40,6 +43,6 @@ public sealed partial class MainWindow : Window
         titleBar.ButtonPressedForegroundColor = foreground;
         titleBar.ButtonHoverBackgroundColor = hover;
         titleBar.ButtonPressedBackgroundColor = pressed;
-        titleBar.ButtonInactiveForegroundColor = isDark ? Color.FromArgb(255, 0x7A, 0x7A, 0x7A) : Color.FromArgb(255, 0x9A, 0x9A, 0x9A);
+        titleBar.ButtonInactiveForegroundColor = inactiveForeground;
     }
 }

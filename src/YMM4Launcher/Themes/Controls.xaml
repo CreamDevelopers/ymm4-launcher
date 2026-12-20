@@ -83,6 +83,18 @@
         <Setter Property="FontSize" Value="{StaticResource YmmFontSize}" />
     </Style>
 
+    <!--  ContentDialogのボタン行は既定の高さが大きく、強調ボタンだけ高さが変わるため両方を固定する  -->
+    <Style x:Key="YmmDialogButtonStyle" BasedOn="{StaticResource YmmButtonStyle}" TargetType="Button">
+        <Setter Property="Height" Value="{StaticResource YmmControlHeight}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style x:Key="YmmDialogAccentButtonStyle" BasedOn="{StaticResource YmmAccentButtonStyle}" TargetType="Button">
+        <Setter Property="Height" Value="{StaticResource YmmControlHeight}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
     <Style x:Key="YmmToolButtonStyle" BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">
         <Setter Property="MinHeight" Value="22" />
         <Setter Property="MinWidth" Value="22" />
