@@ -13,7 +13,7 @@ public sealed class Ymm4InstallDialog
     private readonly ComboBox versionBox = new() { HorizontalAlignment = HorizontalAlignment.Stretch, PlaceholderText = "読み込み中..." };
     private readonly RadioButton fullButton = new() { Content = "通常版", GroupName = "Ymm4Edition", IsChecked = true };
     private readonly RadioButton liteButton = new() { Content = "Lite版", GroupName = "Ymm4Edition" };
-    private readonly TextBlock sizeText = new() { Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["YmmTextSecondaryBrush"] };
+    private readonly TextBlock sizeText = new() { Style = (Style)Application.Current.Resources["YmmSecondaryTextStyle"] };
     private readonly TextBox parentBox = new() { PlaceholderText = "インストール先の親フォルダ" };
     private readonly TextBox nameBox = new() { PlaceholderText = "フォルダ名" };
     private readonly TextBlock messageText = new() { TextWrapping = TextWrapping.Wrap };
@@ -88,7 +88,7 @@ public sealed class Ymm4InstallDialog
         {
             Text = "商用利用などでは、通常版・Lite版とも別途ライセンスが必要になる場合があります。公式サイトの案内を確認してください。",
             TextWrapping = TextWrapping.Wrap,
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["YmmTextSecondaryBrush"],
+            Style = (Style)Application.Current.Resources["YmmSecondaryTextStyle"],
         };
         Grid.SetRow(note, 2);
         Grid.SetColumn(note, 1);

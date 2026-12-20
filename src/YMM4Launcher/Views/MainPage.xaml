@@ -21,6 +21,9 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromFileCommand}" Text="プラグインをファイルから追加..." />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.InstallFromGitHubCommand}" Text="プラグインをGitHubのURLから追加..." />
                 <MenuFlyoutSeparator />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.ExportEnvironmentCommand}" Text="環境を書き出す..." />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.RestoreEnvironmentCommand}" Text="環境を復元..." />
+                <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenYmm4DownloadPageCommand}" Text="YMM4の公式ダウンロードページを開く" />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.ExitCommand}" Text="終了(X)" />
@@ -35,6 +38,8 @@
                 <MenuFlyoutItem Command="{x:Bind ViewModel.UpdateAllInstancesCommand}" Text="すべてのYMM4のプラグインを更新..." />
                 <MenuFlyoutSeparator />
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenLogFolderCommand}" Text="ログのフォルダを開く" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem Command="{x:Bind ViewModel.OpenSettingsCommand}" Text="設定..." />
             </MenuBarItem>
             <MenuBarItem Title="ヘルプ(H)" AccessKey="H">
                 <MenuFlyoutItem Command="{x:Bind ViewModel.OpenRepositoryCommand}" Text="GitHubのリポジトリを開く" />
@@ -75,23 +80,33 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
+                                <Image
+                                    Grid.RowSpan="2"
+                                    Width="24"
+                                    Height="24"
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    Source="{x:Bind Icon, Mode=OneWay}" />
                                 <TextBlock
                                     Grid.Row="0"
+                                    Grid.Column="1"
                                     VerticalAlignment="Bottom"
                                     Text="{x:Bind Name, Mode=OneWay}"
                                     TextTrimming="CharacterEllipsis" />
                                 <TextBlock
                                     Grid.Row="0"
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     Margin="4,0,0,0"
                                     VerticalAlignment="Bottom"
                                     Foreground="{ThemeResource YmmAccentBrush}"
                                     Text="{x:Bind UpdateBadgeText, Mode=OneWay}" />
                                 <TextBlock
                                     Grid.Row="1"
+                                    Grid.Column="1"
                                     Grid.ColumnSpan="2"
                                     VerticalAlignment="Top"
                                     Style="{StaticResource YmmSecondaryTextStyle}"

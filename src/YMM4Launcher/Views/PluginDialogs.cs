@@ -125,12 +125,7 @@ public sealed class GitHubUrlDialog
     public async Task<GitHubRepository?> RunAsync()
     {
         var input = new TextBox { PlaceholderText = "https://github.com/owner/repo", Width = 440 };
-        var error = new TextBlock
-        {
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["YmmErrorBrush"],
-            TextWrapping = TextWrapping.Wrap,
-            Visibility = Visibility.Collapsed,
-        };
+        var error = ThemedXaml.Create<TextBlock>("<TextBlock Foreground=\"{ThemeResource YmmErrorBrush}\" TextWrapping=\"Wrap\" Visibility=\"Collapsed\" />");
         var panel = new StackPanel { Spacing = 6 };
         panel.Children.Add(new TextBlock { Text = "GitHubのリポジトリのURLを入力してください。最新のリリースから入れます。", TextWrapping = TextWrapping.Wrap, MaxWidth = 440 });
         panel.Children.Add(input);

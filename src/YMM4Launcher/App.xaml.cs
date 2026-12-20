@@ -10,7 +10,12 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
-        UnhandledException += (_, args) => Log.Error("処理されていない例外", args.Exception);
+        // UIの処理中の例外でアプリ全体が止まらないよう、記録してから続ける。続けられない例外はWinUIがそのまま終了させる
+        UnhandledException += (_, args) =>
+        {
+            Log.Error("処理されていない例外", args.Exception);
+            args.Handled = true;
+        };
     }
 
     public static MainWindow? MainWindow { get; private set; }

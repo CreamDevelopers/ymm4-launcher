@@ -14,7 +14,7 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection), nameof(NoSelection))]
-    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand), nameof(InstallFromFileCommand), nameof(OpenPluginDirectoryCommand), nameof(UpdateAllInSelectedCommand))]
+    [NotifyCanExecuteChangedFor(nameof(LaunchCommand), nameof(OpenFolderCommand), nameof(UnregisterCommand), nameof(SaveDetailsCommand), nameof(InstallFromFileCommand), nameof(OpenPluginDirectoryCommand), nameof(UpdateAllInSelectedCommand), nameof(ExportEnvironmentCommand))]
     public partial InstanceItemViewModel? SelectedInstance { get; set; }
 
     [ObservableProperty]
@@ -60,7 +60,11 @@ public partial class MainViewModel : ObservableObject
 
         await RunAsync(async () =>
         {
-            await Services.Settings.LoadAsync();
+            var settings = await Services.Settings.LoadAsync();
+            App.MainWindow?.SetTheme(WindowChrome.ToElementTheme(settings.Theme));
+            appliedIndexUrl = settings.IndexUrl;
+            appliedIncludePrerelease = settings.IncludePrerelease;
+            Services.Settings.Changed += OnSettingsChanged;
             await Services.Instances.LoadAsync();
             ReloadInstances(null);
         });
@@ -156,6 +160,104 @@ public partial class MainViewModel : ObservableObject
         ReloadInstances(added.Id);
         StatusText = $"インストールして登録しました: {added.Name}";
     });
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private Task ExportEnvironmentAsync() => RunAsync(async () =>
+    {
+        var instance = SelectedInstance!;
+        if (!instance.Exists)
+        {
+            throw new LauncherException($"YMM4のフォルダが見つかりません: {instance.Path}");
+        }
+
+        var result = await new Views.EnvironmentExportDialog(Dialogs, instance).RunAsync();
+        if (result is not null)
+        {
+            StatusText = $"書き出しました: {result.Value.Path}（{result.Value.Manifest.FileCount} ファイル）";
+        }
+    });
+
+    [RelayCommand]
+    private Task RestoreEnvironmentAsync() => RunAsync(async () =>
+    {
+        var targets = Instances.Where(instance => instance.Exists).ToList();
+        if (targets.Count == 0)
+        {
+            throw new LauncherException("復元先のYMM4がありません。先にYMM4を登録してください。");
+        }
+
+        var path = await Dialogs.PickFileAsync(Core.Environments.EnvironmentManifest.Extension);
+        if (path is null)
+        {
+            return;
+        }
+
+        var manifest = await Core.Environments.EnvironmentArchive.ReadManifestAsync(path);
+        var outcome = await new Views.EnvironmentRestoreDialog(Dialogs, Services, path, manifest, targets).RunAsync(SelectedInstance);
+        if (outcome is null)
+        {
+            return;
+        }
+
+        await RefreshInstalledPluginsAsync();
+        await RefreshUpdateCountsAsync();
+        StatusText = $"復元しました: {outcome.InstanceName}（{outcome.Files} ファイル）";
+        var lines = new List<string> { $"{outcome.Files} 件のファイルを「{outcome.InstanceName}」に戻しました。" };
+        if (outcome.BackupDirectory is not null)
+        {
+            lines.Add($"上書き前のファイル: {outcome.BackupDirectory}");
+        }
+
+        lines.AddRange(outcome.Notes);
+        if (outcome.Failures.Count > 0)
+        {
+            lines.Add(string.Empty);
+            lines.Add("入れられなかったプラグイン（配布ページから入れてください）:");
+            lines.AddRange(outcome.Failures);
+        }
+
+        if (outcome.Skipped.Count > 0)
+        {
+            lines.Add(string.Empty);
+            lines.Add("ファイルが入っていなかったプラグイン（手動で入れてください）:");
+            lines.AddRange(outcome.Skipped);
+        }
+
+        await Dialogs.ShowMessageAsync("環境の復元", string.Join(Environment.NewLine, lines));
+    });
+
+    [RelayCommand]
+    private Task OpenSettingsAsync() => RunAsync(() =>
+    {
+        Views.SettingsWindow.ShowSingle(Services);
+        return Task.CompletedTask;
+    });
+
+    private string? appliedIndexUrl;
+
+    private bool appliedIncludePrerelease;
+
+    // 設定ウィンドウで保存されたら、テーマとプラグイン一覧に反映する
+    private void OnSettingsChanged(object? sender, Core.Settings.LauncherSettings settings)
+    {
+        App.MainWindow?.SetTheme(WindowChrome.ToElementTheme(settings.Theme));
+        var urlChanged = appliedIndexUrl is not null && !string.Equals(appliedIndexUrl, settings.IndexUrl, StringComparison.Ordinal);
+        var prereleaseChanged = appliedIncludePrerelease != settings.IncludePrerelease;
+        appliedIndexUrl = settings.IndexUrl;
+        appliedIncludePrerelease = settings.IncludePrerelease;
+        if (urlChanged)
+        {
+            _ = RunAsync(() => LoadIndexAsync(showErrors: true));
+        }
+        else if (prereleaseChanged)
+        {
+            _ = RunAsync(async () =>
+            {
+                await RefreshInstalledPluginsAsync();
+                await RefreshUpdateCountsAsync();
+            });
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private Task LaunchAsync() => RunAsync(() =>
