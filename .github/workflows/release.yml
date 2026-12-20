@@ -57,6 +57,14 @@ jobs:
           -p:Version=${{ steps.version.outputs.value }}
           -o publish/${{ matrix.arch }}
 
+      # XAMLは YMM4Launcher.pri に入る。これが無いと起動直後に落ちるため、配る前に確かめる
+      - name: Check output
+        shell: pwsh
+        run: |
+          foreach ($file in "YMM4Launcher.exe", "YMM4Launcher.pri", "Assets/Fonts/MaterialSymbolsOutlined.ttf") {
+            if (-not (Test-Path "publish/${{ matrix.arch }}/$file")) { throw "publish の出力に $file がありません" }
+          }
+
       - name: Zip
         shell: pwsh
         run: |
