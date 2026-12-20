@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/IndexBuilder/IndexBuilder.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
+    <Project Path="src/YMM4Launcher.Core/YMM4Launcher.Core.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
+    <Project Path="src/YMM4Launcher/YMM4Launcher.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/YMM4Launcher.Core.Tests/YMM4Launcher.Core.Tests.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
+  </Folder>
+</Solution>

@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Authors>YMM4 Launcher contributors</Authors>
+    <Product>YMM4 Launcher</Product>
+    <Version>0.1.0</Version>
+    <Copyright>Copyright (c) YMM4 Launcher contributors</Copyright>
+  </PropertyGroup>
+</Project>
